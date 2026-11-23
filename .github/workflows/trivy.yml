@@ -104,11 +104,13 @@ jobs:
 
       - name: Upload SBOM + SARIF artifact
         if: always()
+        # artifact storage is a billed quota: a full quota must not fail the security scan itself
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: sbom
           path: ${{ runner.temp }}/trivy-out/
-          retention-days: 30
+          retention-days: 7
           if-no-files-found: warn
 
       - name: Upload SARIF to code scanning
