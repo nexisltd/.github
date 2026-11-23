@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "ignorePresets": [":semanticPrefixFixDepsChoreOthers"],
+  "timezone": "Asia/Dhaka",
+  "schedule": ["* 0-5 * * 1"],
+  "prConcurrentLimit": 2,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "ignoreTests": false,
+  "separateMinorPatch": false,
+  "separateMultipleMajor": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-5 * * 1"],
+    "automerge": true
+  },
+  "packageRules": [
+    {
+      "description": "Batch routine non-major dependency updates across managers",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "bump", "replacement", "rollback", "lockfileUpdate"],
+      "groupName": "weekly dependency updates",
+      "groupSlug": "weekly-dependency-updates"
+    },
+    {
+      "description": "Allow automerge when every update in the batch is eligible",
+      "matchUpdateTypes": ["patch", "pin", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Batch majors by manager on the first day of each month",
+      "matchUpdateTypes": ["major"],
+      "groupName": "{{manager}} major updates",
+      "groupSlug": "{{manager}}-major-updates",
+      "schedule": ["* 0-5 1 * *"],
+      "automerge": false
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "schedule": [],
+    "prCreation": "immediate",
+    "groupName": null,
+    "automerge": false,
+    "addLabels": ["security"]
+  }
+}
