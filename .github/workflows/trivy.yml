@@ -1,13 +1,13 @@
 # Reusable Trivy scan (nexisltd/security-stack spec.md, "Trivy in CI").
 # Fails the job on fixable CRITICAL vulnerabilities (and on critical secrets/misconfig with scanners set),
-# uploads SARIF to code scanning when the repo can take it (public, or GHAS), and always uploads
-# the SARIF + a CycloneDX SBOM as the artifact "sbom" (Dependency-Track pulls it from there).
+# and always uploads a CycloneDX SBOM as the artifact "sbom" (Dependency-Track pulls it from there).
+# No SARIF upload to code scanning (Emon 2026-11-22: scans stay local, no GHAS billing).
 #
 # Use from any repo in any of our orgs:
 #   jobs:
 #     trivy:
 #       uses: nexisltd/.github/.github/workflows/trivy.yml@main
-#       permissions: { contents: read, security-events: write, actions: read }
+#       permissions: { contents: read, actions: read }
 #       with:
 #         image: ghcr.io/nexisltd/foo:${{ github.sha }}   # optional: also scan a built image
 #
@@ -43,9 +43,9 @@ on:
         type: string
         default: vuln,secret
       upload-sarif:
-        description: "Try to upload SARIF to code scanning (skipped quietly where code scanning is unavailable)."
+        description: "Deprecated, no-op: the SARIF code-scanning upload was removed; kept so existing callers still parse."
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -58,7 +58,6 @@ jobs:
     runs-on: ${{ fromJSON(inputs.runs-on) }}
     permissions:
       contents: read
-      security-events: write
       actions: read
     steps:
       - uses: actions/checkout@v5
@@ -84,7 +83,6 @@ jobs:
             docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$RUNNER_TEMP/trivy-cache:/cache" \
               -v "$RUNNER_TEMP/trivy-out:/out" -w /src "$TRIVY_IMAGE" --cache-dir /cache "$@"
           }
-          trivy fs --quiet --scanners "$SCANNERS" --format sarif --output /out/trivy-fs.sarif "$SCAN_REF"
           trivy fs --quiet --format cyclonedx --output /out/sbom-fs.cdx.json "$SCAN_REF"
           trivy fs --quiet --scanners vuln --severity HIGH,CRITICAL --format table "$SCAN_REF" | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -98,28 +96,19 @@ jobs:
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v "$RUNNER_TEMP/trivy-cache:/cache" \
               -v "$RUNNER_TEMP/trivy-out:/out" "$TRIVY_IMAGE" --cache-dir /cache "$@"
           }
-          trivy image --quiet --format sarif --output /out/trivy-image.sarif "$IMAGE"
           trivy image --quiet --format cyclonedx --output /out/sbom-image.cdx.json "$IMAGE"
           trivy image --quiet --severity HIGH,CRITICAL --format table "$IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload SBOM + SARIF artifact
+      - name: Upload SBOM artifact
         if: always()
         # artifact storage is a billed quota: a full quota must not fail the security scan itself
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: sbom
-          path: ${{ runner.temp }}/trivy-out/
-          retention-days: 7
+          path: ${{ runner.temp }}/trivy-out/*.cdx.json
+          retention-days: 3
           if-no-files-found: warn
-
-      - name: Upload SARIF to code scanning
-        if: always() && inputs.upload-sarif
-        continue-on-error: true # private repos without code scanning reject it; the artifact above still has it
-        uses: github/codeql-action/upload-sarif@v4
-        with:
-          sarif_file: ${{ runner.temp }}/trivy-out/
-          category: trivy
 
       - name: Gate on ${{ inputs.fail-severity }}
         env:
