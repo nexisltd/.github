@@ -1,51 +1,50 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Emon's decision 7 Dec 2026: automerge minor/patch/security, majors weekly in ONE PR per repo. Renovate is the only version-update bot (Dependabot version updates are off).",
   "extends": ["config:recommended"],
-  "ignorePresets": [":semanticPrefixFixDepsChoreOthers"],
+  "ignorePresets": [":semanticPrefixFixDepsChoreOthers", ":dependencyDashboard"],
+  "dependencyDashboard": false,
   "timezone": "Asia/Dhaka",
-  "schedule": ["* 0-5 * * 1"],
-  "prConcurrentLimit": 2,
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 0,
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
-  "automerge": false,
+  "automerge": true,
   "automergeType": "pr",
   "platformAutomerge": true,
   "ignoreTests": false,
+  "separateMajorMinor": true,
   "separateMinorPatch": false,
   "separateMultipleMajor": false,
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["* 0-5 * * 1"],
+    "schedule": ["before 6am on monday"],
     "automerge": true
   },
   "packageRules": [
     {
-      "description": "Batch routine non-major dependency updates across managers",
+      "description": "Minor, patch, pin and digest updates: one grouped PR per repo, automerged once checks pass",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "bump", "replacement", "rollback", "lockfileUpdate"],
       "groupName": "weekly dependency updates",
-      "groupSlug": "weekly-dependency-updates"
-    },
-    {
-      "description": "Allow automerge when every update in the batch is eligible",
-      "matchUpdateTypes": ["patch", "pin", "pinDigest"],
+      "groupSlug": "weekly-dependency-updates",
       "automerge": true
     },
     {
-      "description": "Batch majors by manager on the first day of each month",
+      "description": "Majors: ONE PR per repo, weekly, never automerged",
       "matchUpdateTypes": ["major"],
-      "groupName": "{{manager}} major updates",
-      "groupSlug": "{{manager}}-major-updates",
-      "schedule": ["* 0-5 1 * *"],
+      "groupName": "weekly major updates",
+      "groupSlug": "weekly-major-updates",
       "automerge": false
     }
   ],
   "vulnerabilityAlerts": {
     "enabled": true,
-    "schedule": [],
+    "schedule": ["at any time"],
     "prCreation": "immediate",
     "groupName": null,
-    "automerge": false,
+    "automerge": true,
     "addLabels": ["security"]
   }
 }
