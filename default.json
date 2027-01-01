@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Emon's decision 7 Dec 2026: automerge minor/patch/security, majors weekly in ONE PR per repo. Renovate is the only version-update bot (Dependabot version updates are off).",
+  "description": "Emon's decision 7 Dec 2026: automerge minor/patch/security, majors weekly in ONE PR per repo. A major never merges itself, also not as a security fix. Renovate is the only version-update bot (Dependabot version updates are off).",
   "extends": ["config:recommended"],
   "ignorePresets": [":semanticPrefixFixDepsChoreOthers", ":dependencyDashboard"],
   "dependencyDashboard": false,
@@ -11,7 +11,7 @@
   "semanticCommits": "enabled",
   "semanticCommitType": "chore",
   "semanticCommitScope": "deps",
-  "automerge": true,
+  "automerge": false,
   "automergeType": "pr",
   "platformAutomerge": true,
   "ignoreTests": false,
@@ -40,11 +40,11 @@
     }
   ],
   "vulnerabilityAlerts": {
+    "description": "No automerge key here: Renovate applies this block by force after packageRules, so it would also merge majors (nexisltd/cm2#36). Without it the packageRules decide: minor/patch fixes merge, majors wait.",
     "enabled": true,
     "schedule": ["at any time"],
     "prCreation": "immediate",
     "groupName": null,
-    "automerge": true,
     "addLabels": ["security"]
   }
 }
