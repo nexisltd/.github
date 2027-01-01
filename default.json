@@ -26,7 +26,7 @@
   "packageRules": [
     {
       "description": "Minor, patch, pin and digest updates: one grouped PR per repo, automerged once checks pass",
-      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "bump", "replacement", "rollback", "lockfileUpdate"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest", "bump", "lockfileUpdate"],
       "groupName": "weekly dependency updates",
       "groupSlug": "weekly-dependency-updates",
       "automerge": true
